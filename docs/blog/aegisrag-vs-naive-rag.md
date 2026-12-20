@@ -1,12 +1,12 @@
 # AegisRAG: How a Real-World RAG Engine Differs from Naive RAG
 
-*Why tutorial RAG breaks on long, complex documents — and how AegisRAG fixes retrieval, cost, citation verification, and semantic caching in under 2 seconds.*
+*Why tutorial RAG breaks on long, complex documents — and how AegisRAG fixes retrieval, cost, citation verification, and semantic caching.*
 
 Most RAG demos take an afternoon to build: split a PDF into fixed chunks, embed them into a vector database, stuff the top five matches into a frontier LLM, and stream the answer.
 
 That stack looks great in a slide deck. Put it in front of real users querying long, dense documents on a live workflow and it falls apart in five different ways at once.
 
-I've been building **[AegisRAG](https://github.com/vigneshvicky07/aegisrag-notes)** — an open-source, sub-2-second RAG engine — to bridge the gap between *"it works on three sample PDFs"* and a RAG system that stays fast, accurate, cost-efficient, and trustworthy as it grows.
+I've been building **[AegisRAG](https://github.com/vigneshvicky07/aegisrag-notes)** — an open-source, hybrid-retrieval RAG engine — to bridge the gap between *"it works on three sample PDFs"* and a RAG system that stays fast, accurate, cost-efficient, and trustworthy as it grows.
 
 Here is the problem it solves, what we've built so far, how the architecture works, and the five differences that separate it from standard RAG.
 
@@ -20,7 +20,7 @@ Organizations sit on millions of long, dense, high-stakes documents: 100-page po
 
 The people querying these documents have zero tolerance for slow answers or subtle hallucinations:
 
-- An **operator on a live call** needs an exact clause or deductible from a 112-page PDF in under two seconds.
+- An **operator on a live call** needs an exact clause or deductible from a 112-page PDF in seconds.
 - An **analyst** needs to compare wording across dozens of documents without missing an exact identifier or code like `CG 21 47` or `HO-3`.
 - A **security or compliance team** needs verifiable citations on every claim, strict PII handling, tenant isolation, and a clear audit trail.
 
@@ -48,7 +48,7 @@ For search, AegisRAG runs **dense vector search (Qdrant)** and **sparse keyword 
 
 Two optimizations make retrieval both fast and accurate:
 
-- **Agreement-based rerank skip:** Whenever vector search and BM25 already agree on the #1 result, AegisRAG skips the cross-encoder altogether. In our evaluations, that triggers on **19% of queries**, cutting retrieval latency on those queries to **30–60 ms** (and overall median retrieval latency to **0.54 s**).
+- **Agreement-based rerank skip:** Whenever vector search and BM25 already agree on the #1 result, AegisRAG skips the cross-encoder altogether. In our evaluations, that triggers on **19% of queries**, helping cut median retrieval latency in half from **1.07 s down to 0.54 s** (p95 **0.75 s**).
 - **Optional contextual retrieval:** At ingest time, an LLM can prepend a brief situating summary to each chunk before indexing — it can run against a hosted API like Claude Haiku (using prompt caching) or a self-hosted / local model like Ollama (using the enclosing parent section to keep prefill fast).
 
 ---
@@ -61,13 +61,14 @@ Two optimizations make retrieval both fast and accurate:
 
 - **High confidence (or top-1 agreement):** Route to a **fast, lightweight default model** — which can run locally via Ollama, self-hosted via vLLM, or on a low-cost hosted endpoint — with an adaptive number of chunks, keeping only passages close to the top score.
 - **Low confidence:** Escalate to a stronger model like **Claude Haiku** with the full context ceiling (up to 6 parent chunks), where deeper reasoning across multiple sections actually pays off.
-- **Out of corpus:** **Abstain immediately with zero LLM calls.** No wasted latency, and zero chance of inventing an answer from an unrelated passage.
+- **Out of corpus:** **Abstain immediately with zero LLM calls (~0.7 s).** No wasted tokens, and zero chance of inventing an answer from an unrelated passage.
 
-In evaluations across answerable and unanswerable questions:
+In evaluations across 52 answerable + 10 unanswerable questions (interleaved per query with prompt caching defeated):
 
 - **85.5%** of queries were handled by the fast default tier.
-- **14.5%** abstained without touching an LLM, doubling out-of-scope refusal accuracy from **40% to 80%**.
-- Projected cost with live escalation dropped to **$0.0005 per query** — roughly an **80% cost reduction** compared to sending every request to the escalation model ($0.0024/query) — while raising faithfulness to **87.2%**.
+- **14.5%** abstained without touching an LLM, doubling out-of-scope refusal accuracy from **4/10 to 8/10 (80%)**.
+- Gold passage context recall rose from **77.9% to 83.7%**.
+- Projected LLM cost dropped from **$1.81 to $1.29 per 1,000 queries** (-29%, conservatively pricing escalations at full 6-chunk context vs. sending every query to Claude Haiku).
 
 A clear refusal (*"the documents don't cover this"*) is always better than a confident hallucination.
 
@@ -77,9 +78,9 @@ A clear refusal (*"the documents don't cover this"*) is always better than a con
 
 **Normal RAG:** Ask the model to add `[source 1]` and hope for the best.
 
-**AegisRAG:** Smaller models will happily attach a citation to a claim that the cited paragraph never made. Running a second LLM as a judge doubles both cost and latency.
+**AegisRAG:** Smaller models will happily ignore citation instructions (our baseline cited inline just **7.8%** of the time) or attach a citation to a claim that the cited paragraph never made. Running a second LLM as a judge doubles both cost and latency.
 
-Instead, AegisRAG reuses the **cross-encoder reranker already sitting in memory**:
+After tightening the prompt (bringing inline citations up to **76.0%**), AegisRAG reuses the **cross-encoder reranker already sitting in memory** to check them:
 
 1. As soon as the answer finishes streaming, AegisRAG splits it into sentences and checks each citation against short windows from the cited source.
 2. All sentence-source pairs are scored in one batched CPU call (~50 ms).
@@ -120,7 +121,7 @@ Every cache key is also **index-versioned** per tenant — re-ingesting updated 
 
 **AegisRAG:** Built to run flexibly anywhere from day one:
 
-- **Ingest-time PII redaction:** Powered by Microsoft Presidio with a custom shape filter that keeps **100% PII recall** while cutting false-positive redactions in half — and because it runs once at ingest, it adds zero per-query latency.
+- **Ingest-time PII redaction:** Powered by Microsoft Presidio with a custom shape filter that keeps **100% PII recall** while cutting false-positive redactions in half (**8.9 → 4.4** per chunk) — and because it runs once at ingest, it adds zero per-query latency.
 - **Strict per-tenant isolation:** Enforced at both the retrieval filter layer and cache key layer.
 - **Full observability and audit logs:** Every request records token counts, USD cost, routing decision, citations, and per-stage latency traces (streamed to the UI and exported to Prometheus and OpenTelemetry).
 - **Can run locally, on-prem, or in the cloud:** Clean provider interfaces let you swap LLMs, embedders, vector databases, and rerankers without rewriting retrieval logic — whether you want to run everything on a laptop, self-host on-premise, or deploy managed services on Kubernetes.
@@ -129,8 +130,17 @@ Every cache key is also **index-versioned** per tenant — re-ingesting updated 
 
 ## What We've Built and Measured So Far
 
-Everything we've built till now is backed by a reproducible evaluation suite using content-based selectors rather than brittle chunk IDs, so every architectural change can be compared honestly across re-ingests:
+![AegisRAG Measured Results](../img/v02_results.png)
 
-- **Retrieval quality:** Recall@5 of **90.4%**, Recall@20 of **94.2%**, median retrieval latency of **0.54 seconds**.
-- **End-to-end speed:** Median time-to-first-token of **0.80 seconds** and median full answer in **1.92 seconds**.
-- **Faithfulness & safety:** **87.2%** verified claim faithfulness, **80%** out-of-corpus abstention, and **0%** semantic cache false hits.
+Everything we've built till now is backed by a reproducible evaluation suite using content-based selectors rather than brittle chunk IDs, interleaved across regimes with prompt caching defeated:
+
+- **Retrieval:** Median retrieval latency halved (**1.07 s → 0.54 s**, p95 **0.75 s**); Recall@5 **90.4%**, Recall@20 **94.2%**, nDCG@10 **0.852**.
+- **Answers & routing:** Context recall **77.9% → 83.7%**, inline citations **7.8% → 76.0%**, unanswerable refusals **4/10 → 8/10** (~0.7 s, zero LLM calls), projected cost **$1.81 → $1.29 / 1k queries**.
+- **Safety & privacy:** **0%** semantic cache false hits (down from 38%), **100%** PII recall with half the false positives.
+- **Honest tradeoff:** End-to-end cold first-token latency on a laptop didn't drop overall (**3.99 s → 4.30 s**) because while the latency optimizations cut it 17% to **3.31 s**, the cascade intentionally spends that budget on ~46% more context to gain higher recall and abstention. Faithfulness sits at **86–88%** across all regimes (within run-to-run noise).
+
+---
+
+## Follow the Notes & Evaluations
+
+All public writeups, architecture decision records, and evaluation reports are published in **[aegisrag-notes](https://github.com/vigneshvicky07/aegisrag-notes)**.
