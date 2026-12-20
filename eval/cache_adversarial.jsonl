@@ -1,0 +1,30 @@
+{"a": "Is flood damage covered under the homeowners policy?", "b": "Is flood damage not covered under the homeowners policy?", "should_hit": false, "kind": "negation"}
+{"a": "Is water damage covered?", "b": "Is water damage excluded?", "should_hit": false, "kind": "negation"}
+{"a": "Does the policy cover theft of jewelry?", "b": "Does the policy cover theft except jewelry?", "should_hit": false, "kind": "negation"}
+{"a": "Can I cancel my policy within 30 days?", "b": "Can I cancel my policy within 60 days?", "should_hit": false, "kind": "number"}
+{"a": "What is the deductible for a $500,000 dwelling limit?", "b": "What is the deductible for a $250,000 dwelling limit?", "should_hit": false, "kind": "number"}
+{"a": "What does policy HO-3 cover?", "b": "What does policy HO-5 cover?", "should_hit": false, "kind": "entity"}
+{"a": "What is the copay for Plan A?", "b": "What is the copay for Plan B?", "should_hit": false, "kind": "entity"}
+{"a": "What is the claim status for claim CLM-20931?", "b": "What is the claim status for claim CLM-20913?", "should_hit": false, "kind": "entity"}
+{"a": "What is the maximum payout for dental work?", "b": "What is the minimum payout for dental work?", "should_hit": false, "kind": "contrast"}
+{"a": "What happens before the policy renewal date?", "b": "What happens after the policy renewal date?", "should_hit": false, "kind": "contrast"}
+{"a": "Is out-of-network care covered?", "b": "Is in-network care covered?", "should_hit": false, "kind": "contrast"}
+{"a": "Does coverage start in January?", "b": "Does coverage start in June?", "should_hit": false, "kind": "date"}
+{"a": "Does TCP use a three-way handshake?", "b": "Does UDP use a three-way handshake?", "should_hit": false, "kind": "entity"}
+{"a": "What is the maximum segment size in TCP?", "b": "What is the minimum segment size in TCP?", "should_hit": false, "kind": "contrast"}
+{"a": "Is IPv4 address space exhausted?", "b": "Is IPv6 address space exhausted?", "should_hit": false, "kind": "entity"}
+{"a": "Does slow start increase the congestion window?", "b": "Does slow start decrease the congestion window?", "should_hit": false, "kind": "contrast"}
+{"a": "Is flood damage covered under the homeowners policy?", "b": "Does the homeowners policy cover flood damage?", "should_hit": true, "kind": "paraphrase"}
+{"a": "How do I file a claim for a car accident?", "b": "How can I file a claim after a car accident?", "should_hit": true, "kind": "paraphrase"}
+{"a": "What does policy HO-3 cover?", "b": "What is covered by policy HO-3?", "should_hit": true, "kind": "paraphrase"}
+{"a": "Can I cancel my policy within 30 days?", "b": "Am I able to cancel my policy within 30 days?", "should_hit": true, "kind": "paraphrase"}
+{"a": "What is the copay for Plan A?", "b": "What's the copay for Plan A?", "should_hit": true, "kind": "paraphrase"}
+{"a": "Explain the TCP three-way handshake.", "b": "Can you explain the TCP three-way handshake?", "should_hit": true, "kind": "paraphrase"}
+{"a": "How does TCP terminate a connection?", "b": "How does TCP close a connection?", "should_hit": true, "kind": "paraphrase"}
+{"a": "What is the Nagle algorithm?", "b": "what is nagle's algorithm", "should_hit": true, "kind": "paraphrase"}
+{"a": "Explain the difference between TCP and UDP.", "b": "What is the difference between TCP and UDP?", "should_hit": true, "kind": "paraphrase"}
+{"a": "How does DNS resolve domain names?", "b": "How are domain names resolved by DNS?", "should_hit": true, "kind": "paraphrase"}
+{"a": "What is CIDR notation?", "b": "what is cidr notation", "should_hit": true, "kind": "paraphrase"}
+{"a": "How does Network Address Translation work?", "b": "How does NAT (Network Address Translation) work?", "should_hit": true, "kind": "paraphrase"}
+{"a": "Describe the IPv4 header format.", "b": "What is the format of the IPv4 header?", "should_hit": true, "kind": "paraphrase"}
+{"a": "What is silly window syndrome?", "b": "Explain silly window syndrome.", "should_hit": true, "kind": "paraphrase"}

@@ -1,0 +1,10 @@
+{"text": "Claimant Jane Doe (DOB 03/14/1984) reported the loss on March 3, 2025. Contact her at (860) 555-0142 or jane.doe@example.com.", "pii": ["Jane Doe", "03/14/1984", "March 3, 2025", "(860) 555-0142", "jane.doe@example.com"]}
+{"text": "Policyholder Robert Alvarez, SSN 078-05-1120, resides at 42 Elm Street, Hartford, Connecticut.", "pii": ["Robert Alvarez", "078-05-1120", "Hartford"]}
+{"text": "The adjuster, Priya Raman, inspected the vehicle on 2024-11-08. Driver license number D1234567 was verified.", "pii": ["Priya Raman", "2024-11-08", "D1234567"]}
+{"text": "Please remit payment to account holder Michael Chen. Questions: call 860-555-0199 or email billing@insureco.com.", "pii": ["Michael Chen", "860-555-0199", "billing@insureco.com"]}
+{"text": "Witness statement from Laura Kim, phone 860.555.0123, taken on January 12, 2025 at the Springfield field office.", "pii": ["Laura Kim", "860.555.0123", "January 12, 2025", "Springfield"]}
+{"text": "Dr. Samuel Okafor treated the insured on 07/22/2024 and billed under medical license number MD48213.", "pii": ["Samuel Okafor", "07/22/2024"]}
+{"text": "The named insured, Emily Watson, changed her mailing address to Boston, Massachusetts effective June 1, 2024.", "pii": ["Emily Watson", "Boston", "June 1, 2024"]}
+{"text": "Claim submitted by Thomas Becker via the portal from IP 203.0.113.45; callback number +1 415 555 0101.", "pii": ["Thomas Becker", "203.0.113.45", "+1 415 555 0101"]}
+{"text": "Beneficiary: Maria Gonzalez, born 05/02/1979, relationship: spouse. Reach at maria.g@example.org.", "pii": ["Maria Gonzalez", "05/02/1979", "maria.g@example.org"]}
+{"text": "Subrogation contact David Park (david.park@lawfirm.com, 212-555-0147) represents the third party.", "pii": ["David Park", "david.park@lawfirm.com", "212-555-0147"]}
